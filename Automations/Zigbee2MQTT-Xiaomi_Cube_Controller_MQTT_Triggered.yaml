@@ -896,7 +896,9 @@ variables:
 # Pull out the ieee identifier.
   ieee_id_long: '{{(( device_attr( device_id, ''identifiers'') |list)[0][1]) }}'
 # Generate just the number for the ieee.
-  ieee_id: '{{ieee_id_long.split(''_'')[1] }}'
+# Patched: extract the 0x… address regardless of Z2M identifier format
+# (old zigbee2mqtt_0x…, new bare 0x…, or polluted 0x…-last side).
+  ieee_id: "{{ (ieee_id_long | regex_findall('0x[0-9a-fA-F]+') | first) if '0x' in ieee_id_long else '' }}"
 
 # Set the name of the Number entity.
   num_name: 'last side'
